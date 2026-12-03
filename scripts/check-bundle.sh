@@ -31,5 +31,5 @@ for f in inst/htmlwidgets/JBrowseR.js inst/htmlwidgets/JBrowseRApp.js; do
 done
 [ "$fail" = 0 ]
 
-# esbuild does not typecheck, so a missing import builds and fails at runtime
+# the vite build does not typecheck, so a missing import builds and fails at runtime
 pnpm typecheck

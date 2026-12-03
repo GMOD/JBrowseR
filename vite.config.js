@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 // JB_TARGET=app, `JBrowseRApp` (the full multi-view app for synteny/dotplot/etc).
 // Each registers its binding via window.HTMLWidgets.widget(...) on load. They are
 // built by separate `vite build` invocations (see the R build note) because
-// inlineDynamicImports — which keeps each to one file, so there are no sibling
+// codeSplitting: false — which keeps each to one file, so there are no sibling
 // chunks — forbids multiple entries in one build.
 const isApp = process.env.JB_TARGET === 'app'
 const widgetName = isApp ? 'JBrowseRApp' : 'JBrowseR'
@@ -22,11 +22,11 @@ export default defineConfig({
   // asserts the bundle stays free of unpolyfilled globals.
   define: { 'process.env.NODE_ENV': '"production"' },
   // The RPC worker is inlined and started from a blob URL, so a self-contained
-  // saveWidget() page needs no second file. Without inlineDynamicImports the
+  // saveWidget() page needs no second file. With code splitting the
   // worker would import('./chunk') against that blob and 404 at the first read.
   worker: {
     format: 'iife',
-    rollupOptions: { output: { inlineDynamicImports: true } },
+    rolldownOptions: { output: { codeSplitting: false } },
   },
   resolve: {
     // One React and one MobX in the bundle, or hooks and observers break
@@ -43,9 +43,9 @@ export default defineConfig({
       fileName: () => `${widgetName}.js`,
       cssFileName: widgetName,
     },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        inlineDynamicImports: true,
+        codeSplitting: false,
       },
     },
   },

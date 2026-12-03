@@ -36,7 +36,7 @@ bundle. Don't reinstate it on a "process is not defined" — check the guard fir
 If you add an assertion, note `grep 'Buffer\.'` matches `ArrayBuffer.isView`; use
 `grep -E '(^|[^A-Za-z0-9_$])Buffer\.'`.
 
-**esbuild does not typecheck.** `pnpm build` succeeding proves nothing about
+**The vite build does not typecheck.** `pnpm build` succeeding proves nothing about
 types; a missing import ships happily and fails at runtime. That happened in the
 sibling anywidget repo this session. Run `pnpm typecheck`.
 

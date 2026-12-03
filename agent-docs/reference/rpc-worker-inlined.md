@@ -12,7 +12,7 @@ for reasons measured on 2026-08-27:
   an inline `<script>` with no script URL to resolve one against.
 - **The portable spelling emits a root-absolute path.**
   `new Worker(new URL('.../rpcWorker', import.meta.url))` builds (with
-  `worker.rollupOptions.output.inlineDynamicImports`) as
+  `worker.rolldownOptions.output.codeSplitting: false`) as
   `new Worker(new URL("/assets/rpcWorker-<hash>.js", ...))`, which resolves to
   `<origin>/assets/...` under Shiny, a loose `saveWidget` and a self-contained
   document alike.

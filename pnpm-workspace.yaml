@@ -1,5 +1,4 @@
 allowBuilds:
-  esbuild: true
   puppeteer: true
 minimumReleaseAgeExclude:
   - '@jbrowse/*'
