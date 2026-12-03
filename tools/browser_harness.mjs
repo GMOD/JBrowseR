@@ -1,31 +1,18 @@
-// What screenshot_examples.mjs and verify_widget.mjs both need: @jbrowse/capture
-// out of the sibling jbrowse-components checkout, a static server over this
-// repo, a browser that renders WebGL with no GPU, and a page that fakes the
-// htmlwidgets host. Shared because the two copies of it had already drifted — one had the
-// launch flags, the other a stale import path for the readiness waits.
+// What screenshot_examples.mjs and verify_widget.mjs both need: @jbrowse/capture's
+// readiness waits and Chrome launch, a static server over this repo, a browser
+// that renders WebGL with no GPU, and a page that fakes the htmlwidgets host.
 
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { basename, extname, join } from 'node:path'
 
-// The sibling jbrowse-components checkout (override with
-// PUPPETEER_FROM=/path/to/its/package.json), whose @jbrowse/capture source this
-// imports directly, puppeteer and the chrome-picking with it. It used to come
-// from packages/browser-test-utils/src/waits.ts, which no longer exists — the
-// nightly render job died at that import with ERR_MODULE_NOT_FOUND.
-const MONOREPO =
-  process.env.PUPPETEER_FROM ??
-  new URL('../../jbrowse-components/package.json', import.meta.url).pathname
-
-const capture = await import(
-  new URL('products/jbrowse-capture/src/index.ts', `file://${MONOREPO}`).href
-)
+import { launchBrowser } from '@jbrowse/capture'
 
 // waitForJBrowseReady for a first frame: a view open, the app holding itself
 // ready, every display painted, and a throw naming the display that was not.
 // waitForAppSettled after a re-render, where the app already reads ready and
 // the wait is for that to hold. Network-bound here, hence the long budget.
-export const { waitForAppSettled, waitForJBrowseReady } = capture
+export { waitForAppSettled, waitForJBrowseReady } from '@jbrowse/capture'
 export const READY_TIMEOUT = 90000
 
 export const REPO = new URL('..', import.meta.url).pathname
@@ -117,7 +104,7 @@ window.__rendered = true
 // Headless renders WebGL through swiftshader, which is what the genome views
 // need and all this repo's figures use.
 export function launch() {
-  return capture.launchBrowser({
+  return launchBrowser({
     args: [
       '--enable-unsafe-swiftshader',
       '--use-gl=angle',

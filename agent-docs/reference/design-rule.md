@@ -28,5 +28,5 @@ an option, put the list in the docs instead.
 because `session` is a JBrowseRApp option.
 
 `tests/testthat/test-docs.R` checks every documented call's argument names
-against the upstream option interfaces, parsed out of the sibling
-jbrowse-components checkout, and skips that half when the checkout is absent.
+against the upstream option interfaces, parsed out of the installed `@jbrowse`
+packages' `.d.ts`, and skips that half before `pnpm install`.

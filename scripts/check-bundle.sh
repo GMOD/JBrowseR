@@ -1,12 +1,9 @@
 #!/bin/sh
-# What the htmlwidget bundle must survive from a jbrowse-components change,
-# run against the sibling checkout its `link:` dependencies resolve to
-# (../jbrowse-components, already `pnpm install`ed). The Bundle workflow runs
-# it nightly, and jbrowse-components' downstream canary runs it against the
-# commit under test, so a break shows up where it was made.
+# Builds the htmlwidget bundles from the pinned @jbrowse releases and checks
+# what htmlwidgets needs of them. The bundle workflow runs it.
 set -eu
 cd "$(dirname "$0")/.."
-pnpm install --frozen-lockfile=false
+pnpm install --frozen-lockfile
 pnpm build
 
 # htmlwidgets delivers each bundle as one file and nothing else: the binding
@@ -34,6 +31,5 @@ for f in inst/htmlwidgets/JBrowseR.js inst/htmlwidgets/JBrowseRApp.js; do
 done
 [ "$fail" = 0 ]
 
-# esbuild does not typecheck, so a missing import builds and fails at runtime;
-# tsc follows the linked packages into the checkout's TypeScript source.
+# esbuild does not typecheck, so a missing import builds and fails at runtime
 pnpm typecheck

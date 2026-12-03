@@ -4,14 +4,14 @@
 # neither proves it *draws*. This does: it builds the widgets, renders all 11
 # example configs headless, and fails if any of them never paints a canvas. It
 # is what catches a config change that is syntactically fine and semantically
-# wrong, and a monorepo change that breaks rendering without breaking the build.
+# wrong, and a @jbrowse release that breaks rendering without breaking the build.
 # It also drives the `update_jbrowse()` wire, the live reconcile and the
 # build-failure path end to end, which need the same browser, bundle and
 # network.
 #
 # Nightly rather than on push/PR, deliberately: it needs real network to
-# jbrowse.org and UCSC, and it links against jbrowse-components `main`, so it
-# fails for reasons that have nothing to do with the commit that triggered it.
+# jbrowse.org and UCSC, so it fails for reasons that have nothing to do with
+# the commit that triggered it.
 # A flaky required check gets ignored, and then it is worth nothing. Run it by
 # hand from the Actions tab when a config change needs proving.
 on:
@@ -33,29 +33,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: JBrowseR
-      # the `link:` deps and puppeteer both resolve from this checkout; the
-      # harness also imports its readiness waits and its chrome-picking from
-      # that checkout's @jbrowse/capture, so a capture uses the same signals as
-      # jbrowse-web's own browser tests rather than a bespoke sleep
-      - uses: actions/checkout@v4
-        with:
-          repository: GMOD/jbrowse-components
-          path: jbrowse-components
       - uses: pnpm/action-setup@v4
         with:
           version: 11
-      # node 24 strips TypeScript natively, which the harness needs: it imports
-      # @jbrowse/capture's index.ts directly, as source
       - uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - run: pnpm install --frozen-lockfile=false
-        working-directory: jbrowse-components
-      - run: pnpm install --frozen-lockfile=false
+      # the harness takes its readiness waits and Chrome launch from
+      # @jbrowse/capture, the same signals jbrowse-web's own browser tests use
+      - run: pnpm install --frozen-lockfile
         working-directory: JBrowseR
-      # render what the source builds today, not the committed bundle: the
-      # break this job exists to find normally comes from the monorepo
+      # render what the source builds, not the committed bundle
       - run: pnpm build
         working-directory: JBrowseR
 
@@ -95,8 +84,6 @@ jobs:
 
       - name: render every example
         working-directory: JBrowseR
-        env:
-          PUPPETEER_FROM: ${{ github.workspace }}/jbrowse-components/package.json
         run: node tools/screenshot_examples.mjs
 
       # Seams a build cannot see: the update_jbrowse() wire (testthat has
@@ -108,8 +95,6 @@ jobs:
       - name: verify the widget seams
         if: always()
         working-directory: JBrowseR
-        env:
-          PUPPETEER_FROM: ${{ github.workspace }}/jbrowse-components/package.json
         run: node tools/verify_widget.mjs
 
       # The figures are the evidence, so they are worth keeping whichever way it

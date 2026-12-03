@@ -207,11 +207,9 @@ Genome Browser](https://doi.org/10.1093/bioinformatics/btab459)
 
 ## For developers
 
-The R package ships a prebuilt JavaScript bundle in `inst/htmlwidgets/`.
-To rebuild it against a local checkout of
-[jbrowse-components](https://github.com/GMOD/jbrowse-components)
-(expected as a sibling directory), install [pnpm](https://pnpm.io) and
-run:
+The R package ships a prebuilt JavaScript bundle in `inst/htmlwidgets/`,
+built from the `@jbrowse` releases `package.json` pins. To rebuild it,
+install [pnpm](https://pnpm.io) and run:
 
     git clone https://github.com/GMOD/JBrowseR
     cd JBrowseR

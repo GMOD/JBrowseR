@@ -29,11 +29,8 @@ export default defineConfig({
     rollupOptions: { output: { inlineDynamicImports: true } },
   },
   resolve: {
-    // The linked @jbrowse packages resolve react/mobx from the monorepo's
-    // node_modules — a second copy. Dedupe the packages present in both trees
-    // to one instance, or hooks/MobX break ("invalid hook call", multiple mobx
-    // instances). This repo's versions must therefore track the monorepo's:
-    // dedupe makes the version here win.
+    // One React and one MobX in the bundle, or hooks and observers break
+    // ("invalid hook call", multiple mobx instances)
     dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'mobx'],
   },
   build: {

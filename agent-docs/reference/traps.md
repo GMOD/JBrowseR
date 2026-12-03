@@ -22,22 +22,12 @@ JBrowse aliases the two, so the track still renders and only a string
 comparison in R notices. `example_apps/interactive_peak_calling/app.R` has the
 parser (`parse_locstring`/`bare_ref`) worked out; copy it rather than rederive.
 
-**CI builds against upstream `main`; you build against your checkout.** The
-`link:` deps point at a sibling `jbrowse-components` working tree, and `tsc`
-follows them into its *source* — so `pnpm build` and `pnpm typecheck` passing
-here says nothing about CI, which clones `GMOD/jbrowse-components` main
-instead. Anything you just added to the monorepo has to be pushed before this
-repo's jobs can go green, and the failure names the missing export rather than
-the cause. This is not hypothetical: the whole embedded API (`localFiles`,
-`getSessionSnapshot`, `setSession`) sat unpushed while both sibling repos'
-`bundle`/`typecheck` jobs were red for it. Check `git log origin/main..HEAD` in
-the monorepo before concluding a job is broken.
-
-**`resolve.dedupe` makes this repo's version win.** `mobx` is deduped against the
-linked monorepo checkout, so the version in `package.json` is not a local
-preference — it must track the monorepo's. A monorepo bump breaks `pnpm build`
-here and nothing else notices. This is exactly how mobx 6-vs-7 sat broken for
-two weeks (`"compareStructural" is not exported`).
+**Bump the `@jbrowse` pins together, and mobx with them.** `package.json`
+pins `@jbrowse/react-app2`, `@jbrowse/react-linear-genome-view2` and
+`@jbrowse/capture` to one exact beta. Raise `mobx` to the range that beta's
+`@jbrowse/core` asks for: left lower, pnpm installs a second mobx, and two
+`@jbrowse/mobx-state-tree` copies whose model types do not assign to each other
+fail `tsc`. Then `scripts/check-bundle.sh` and commit the rebuilt bundles.
 
 **No Node polyfills, on purpose.** The bundle has no `Buffer` and every
 `process` read is behind a `typeof process` guard, so `vite-plugin-node-polyfills`
@@ -81,7 +71,6 @@ R chunk and notebook code cell and fails on a function nothing exports, an
 argument a JBrowseR function lacks, or a view nesting `init`.
 
 The `render` workflow does all this nightly, and by `workflow_dispatch` on
-demand — deliberately not on push/PR, because it needs real network and links
-against jbrowse-components `main`, so it fails for reasons unrelated to the
-commit that triggered it. It fails the run if any example never paints a canvas,
+demand — deliberately not on push/PR, because it needs real network, so it
+fails for reasons unrelated to the commit that triggered it. It fails the run if any example never paints a canvas,
 and uploads the figures as an artifact either way.

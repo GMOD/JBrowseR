@@ -78,18 +78,18 @@ jbrowser_exports <- function() {
 }
 
 interface_keys <- function(file, interface) {
-  lines <- readLines(file.path(repo, "..", "jbrowse-components", file), warn = FALSE)
+  lines <- readLines(file.path(repo, "node_modules", "@jbrowse", file), warn = FALSE)
   start <- grep(paste0("^export interface ", interface, "\\b"), lines)
   end <- start + grep("^}", lines[-seq_len(start)])[1]
-  sub("^  (\\w+)\\??:.*", "\\1", grep("^  \\w+\\??:", lines[start:end], value = TRUE))
+  sub("^    (\\w+)\\??:.*", "\\1", grep("^    \\w+\\??:", lines[start:end], value = TRUE))
 }
 
-# NULL where the sibling jbrowse-components checkout is absent, which skips the
-# argument half of the check
+# NULL where the pinned @jbrowse packages are not installed (`pnpm install`),
+# which skips the argument half of the check
 upstream_option_keys <- function() {
-  lgv <- "products/jbrowse-react-linear-genome-view/src/createLinearGenomeView.ts"
-  app <- "products/jbrowse-react-app/src/JBrowse/JBrowse.tsx"
-  if (!file.exists(file.path(repo, "..", "jbrowse-components", lgv))) {
+  lgv <- "react-linear-genome-view2/esm/createLinearGenomeView.d.ts"
+  app <- "react-app2/esm/JBrowse/JBrowse.d.ts"
+  if (!file.exists(file.path(repo, "node_modules", "@jbrowse", lgv))) {
     return(NULL)
   }
   keys <- list(
@@ -173,7 +173,7 @@ test_that("documented R calls only what the package and its dependencies export"
 
 test_that("the upstream option interfaces still parse", {
   keys <- upstream_option_keys()
-  skip_if(is.null(keys), "no sibling jbrowse-components checkout")
+  skip_if(is.null(keys), "the @jbrowse packages are not installed")
   expect_true(all(c("assembly", "tracks", "location", "plugins") %in% keys$JBrowseR))
   expect_true(all(c("assemblies", "views", "session", "configuration") %in% keys$JBrowseRApp))
 })

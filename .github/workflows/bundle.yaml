@@ -1,47 +1,26 @@
 # R-CMD-check covers the R package; nothing there touches the JavaScript. This
 # does. The htmlwidget bundle in inst/htmlwidgets/ is committed so that CRAN and
-# `remotes::install_github` need no JS toolchain, which means nothing else ever
-# rebuilds it — and it links against jbrowse-components `main`, which moves on
-# its own. A break here is normally caused by a commit *there*, which fires no
-# event in this repo, so the nightly run is the one that finds it. A mobx major
-# went undetected this way for two weeks.
+# `remotes::install_github` need no JS toolchain, and this builds it from the
+# pinned @jbrowse releases to show those pins still build.
 on:
   push:
     branches: [main, master]
   pull_request:
     branches: [main, master]
-  schedule:
-    - cron: '0 6 * * *'
   workflow_dispatch:
 
 name: bundle
 
 jobs:
   bundle:
-    name: bundle builds against jbrowse-components main
+    name: bundle builds from its pinned @jbrowse releases
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: JBrowseR
-      # the `link:` deps resolve to a sibling jbrowse-components checkout, as
-      # the README's "For developers" section describes
-      - uses: actions/checkout@v4
-        with:
-          repository: GMOD/jbrowse-components
-          path: jbrowse-components
       - uses: pnpm/action-setup@v4
         with:
           version: 11
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # install in the monorepo first: the linked packages resolve react/mobx
-      # from that tree, and `resolve.dedupe` makes this repo's copies of those
-      # win — which is why the versions here have to track the monorepo's
-      - run: pnpm install --frozen-lockfile=false
-        working-directory: jbrowse-components
-      # the build, the bundle-shape and polyfill assertions and the typecheck,
-      # in the one script jbrowse-components' downstream canary also runs
-      - run: scripts/check-against-jbrowse.sh
-        working-directory: JBrowseR
+      - run: scripts/check-bundle.sh

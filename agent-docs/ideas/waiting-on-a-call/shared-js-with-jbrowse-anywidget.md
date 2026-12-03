@@ -13,7 +13,7 @@ than it looks.
 
 Not worth a shared npm package at this size. What is actually at risk is the
 hard-won shim knowledge in the vite config (the `stream/web` interception, the
-react/mobx dedupe for linked monorepo packages); if that drifts and only one copy
+react/mobx dedupe); if that drifts and only one copy
 gets the fix, the other breaks in a way that is annoying to rediscover. Revisit
 if a third embedding appears, or if the configs drift in substance rather than
 prose.

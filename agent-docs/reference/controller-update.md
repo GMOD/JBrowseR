@@ -68,8 +68,8 @@ with the browser looking perfectly fine.
 else ever rebuilds it (`bundle.yaml`'s header says why: CRAN and
 `remotes::install_github` have no JS toolchain). Committing R alone would ship
 an exported `update_jbrowse()` that silently does nothing for anyone who
-installs from GitHub. It is built against the *local* monorepo checkout, so
-rebuild it once the monorepo commits it needs are pushed.
+installs from GitHub. It is built from the pinned `@jbrowse` beta, so a
+controller change it needs ships in a beta first, then a pin bump and rebuild.
 
 **A stale bundle renders a partial encoding and says nothing.** The bundles
 built on 2026-09-16 drew a `LinearMarkDisplay` threshold scale as a viridis
@@ -79,8 +79,7 @@ first when a figure ignores part of its config.
 
 **Install with `R CMD INSTALL --no-multiarch --no-docs .`, not
 `devtools::install()`.** The latter copies the checkout to /tmp before
-applying `.Rbuildignore`, and `node_modules` links into the monorepo, so the
-copy is the monorepo's dependency tree and dies on space. `library(JBrowseR)`
+applying `.Rbuildignore`, so it copies `node_modules` too. `library(JBrowseR)`
 in `tools/gen_screenshot_specs.R` and `testthat::test_local()` load the
 *installed* package, so a figure run before the install reports the old
 package's errors.
