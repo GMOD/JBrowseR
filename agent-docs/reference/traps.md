@@ -29,14 +29,6 @@ pins `@jbrowse/react-app2`, `@jbrowse/react-linear-genome-view2` and
 `@jbrowse/mobx-state-tree` copies whose model types do not assign to each other
 fail `tsc`. Then `scripts/check-bundle.sh` and commit the rebuilt bundles.
 
-**Branch `next-beta-paf-respell` lands with the first beta after
-5.0.0-beta.25, not before.** It respells `MultiGenomePAFAdapter` as
-`PAFAdapter` in the comparative vignette and colab notebook. jbrowse-components
-folded the multi-genome PAF adapters into `PAFAdapter` and `PIFAdapter` after
-beta.25, so beta.25's `PAFAdapter` cannot read the four-genome file, and the
-next beta no longer registers `MultiGenomePAFAdapter`. Rebase it onto that
-beta's bump commit and land the two together.
-
 **No Node polyfills, on purpose.** The bundle has no `Buffer` and every
 `process` read is behind a `typeof process` guard, so `vite-plugin-node-polyfills`
 was deleted; only `define: {'process.env.NODE_ENV'}` remains. It cost ~0.5MB per
