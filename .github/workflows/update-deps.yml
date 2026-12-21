@@ -1,0 +1,81 @@
+name: Update bundled packages
+
+# Takes each @jbrowse release as it comes out: runs scripts/update-deps.sh,
+# which moves @jbrowse/react-app2, react-linear-genome-view2 and capture
+# together to the newer of their `latest` and `next` releases (the 5.x line is
+# on `next`), updates the other dependencies and rebuilds inst/htmlwidgets. If
+# anything changed it runs R CMD check and scripts/check-bundle.sh, and commits
+# to main only when both pass. A failing check leaves main alone and fails the
+# run, so the next run tries again.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  # a release can start a run at once, with a token that may dispatch to this
+  # repo: gh api repos/GMOD/JBrowseR/dispatches -f event_type=dependency-released
+  repository_dispatch:
+    types: [dependency-released]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '@jbrowse version, the newer of latest and next by default'
+        required: false
+
+concurrency: update-deps
+
+jobs:
+  update:
+    name: Bundle the latest releases
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 12
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24.x
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Update
+        id: update
+        run: |
+          scripts/update-deps.sh "$INPUT_VERSION" > changes.txt
+          cat changes.txt
+          if [ -s changes.txt ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+      - if: steps.update.outputs.changed
+        run: scripts/check-bundle.sh
+      - if: steps.update.outputs.changed
+        uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+      - if: steps.update.outputs.changed
+        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          use-public-rspm: true
+      - if: steps.update.outputs.changed
+        uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+      - if: steps.update.outputs.changed
+        uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          args: 'c("--no-manual")'
+          error-on: '"note"'
+      - if: steps.update.outputs.changed
+        name: Commit to main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json pnpm-lock.yaml pnpm-workspace.yaml inst/htmlwidgets
+          git commit -m "Bundle the latest releases" -m "$(cat changes.txt)"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+        # Passed to this step alone, rather than left in .git/config by
+        # checkout, where the dependency installs, update-deps.sh and R CMD
+        # check above could read a token that pushes to main.
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -29,6 +29,15 @@ pins `@jbrowse/react-app2`, `@jbrowse/react-linear-genome-view2` and
 `@jbrowse/mobx-state-tree` copies whose model types do not assign to each other
 fail `tsc`. Then `scripts/check-bundle.sh` and commit the rebuilt bundles.
 
+**The `update-deps` workflow bumps them daily.** `scripts/update-deps.sh [version]`
+moves the three `@jbrowse` pins to the newer of npm's `latest` and `next` (the 5.x
+line is on `next`), updates the other dependencies, rebuilds the bundles and
+prints `name old -> new`. The workflow commits to `main` only if `check-bundle.sh`
+and R CMD check pass on the result; a failure leaves `main` alone, so a release
+that breaks the bundle waits for a fix to the pins or the code. Run the script
+locally to do the same by hand. A `pnpm-workspace.yaml` `minimumReleaseAge`, if
+one is added, must keep excluding `@jbrowse/*`.
+
 **No Node polyfills, on purpose.** The bundle has no `Buffer` and every
 `process` read is behind a `typeof process` guard, so `vite-plugin-node-polyfills`
 was deleted; only `define: {'process.env.NODE_ENV'}` remains. It cost ~0.5MB per

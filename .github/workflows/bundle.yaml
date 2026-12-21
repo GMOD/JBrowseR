@@ -1,7 +1,8 @@
 # R-CMD-check covers the R package; nothing there touches the JavaScript. This
 # does. The htmlwidget bundle in inst/htmlwidgets/ is committed so that CRAN and
 # `remotes::install_github` need no JS toolchain, and this builds it from the
-# pinned @jbrowse releases to show those pins still build.
+# pinned @jbrowse releases to show those pins still build. update-deps.yml
+# moves the pins to each new release.
 on:
   push:
     branches: [main, master]

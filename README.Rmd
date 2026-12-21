@@ -46,11 +46,14 @@ do.call(JBrowseR, jsonlite::read_json("options.json"))
 
 ## Installation
 
-Install from [GitHub](https://github.com/GMOD/JBrowseR):
+Install from CRAN, or from [GitHub](https://github.com/GMOD/JBrowseR). The
+GitHub version tracks the latest JBrowse releases, which a daily job rebundles.
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("GMOD/JBrowseR")
+install.packages("JBrowseR")
+
+# install.packages("pak")
+pak::pak("GMOD/JBrowseR")
 ```
 
 ## Quick tour
