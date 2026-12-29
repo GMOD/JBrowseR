@@ -2,3 +2,5 @@ allowBuilds:
   puppeteer: true
 minimumReleaseAgeExclude:
   - '@jbrowse/*'
+  - '@gmod/range-cache-filehandle@2.1.4'
+  - generic-filehandle2@2.8.0
