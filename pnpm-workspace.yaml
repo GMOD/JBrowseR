@@ -4,3 +4,4 @@ minimumReleaseAgeExclude:
   - '@jbrowse/*'
   - '@gmod/range-cache-filehandle@2.1.4'
   - generic-filehandle2@2.8.0
+  - '@gmod/hclust@6.1.0'
