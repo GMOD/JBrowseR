@@ -5,3 +5,5 @@ minimumReleaseAgeExclude:
   - '@gmod/range-cache-filehandle@2.1.4'
   - generic-filehandle2@2.8.0
   - '@gmod/hclust@6.1.0'
+  - '@gmod/bbi@12.6.0'
+  - '@gmod/bgzf-filehandle@6.9.0'
